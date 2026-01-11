@@ -1,4 +1,60 @@
+"use client";
+
+import { useState, useEffect } from "react";
+
 export default function Home() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const auth = sessionStorage.getItem("oc4j_auth");
+    if (auth === "true") {
+      setIsAuthenticated(true);
+    }
+  }, []);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (password === "2026") {
+      setIsAuthenticated(true);
+      sessionStorage.setItem("oc4j_auth", "true");
+      setError("");
+    } else {
+      setError("Incorrect password");
+    }
+  };
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800">
+        <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-xl max-w-md w-full mx-4">
+          <div className="text-center mb-8">
+            <span className="text-3xl font-bold text-blue-600">OC4J</span>
+            <p className="text-gray-600 dark:text-gray-300 mt-2">Enter password to access</p>
+          </div>
+          <form onSubmit={handleSubmit}>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter password"
+              className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600 mb-4"
+              autoFocus
+            />
+            {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
+            <button
+              type="submit"
+              className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition"
+            >
+              Enter
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800">
       {/* Navigation */}
@@ -81,9 +137,9 @@ export default function Home() {
           </p>
           <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
             {[
-              { name: "Starter", price: "$9", features: ["5 Projects", "Basic Analytics", "Email Support", "1GB Storage"] },
+              { name: "Starter", price: "$9", features: ["5 Projects", "Basic Analytics", "Email Support", "1GB Storage"], popular: false },
               { name: "Pro", price: "$29", features: ["Unlimited Projects", "Advanced Analytics", "Priority Support", "10GB Storage", "API Access"], popular: true },
-              { name: "Enterprise", price: "$99", features: ["Everything in Pro", "Custom Integrations", "Dedicated Support", "Unlimited Storage", "SLA Guarantee"] },
+              { name: "Enterprise", price: "$99", features: ["Everything in Pro", "Custom Integrations", "Dedicated Support", "Unlimited Storage", "SLA Guarantee"], popular: false },
             ].map((plan, i) => (
               <div key={i} className={`p-8 rounded-2xl ${plan.popular ? 'bg-blue-600 text-white ring-4 ring-blue-600 ring-offset-2' : 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700'}`}>
                 {plan.popular && <span className="text-sm font-medium bg-white text-blue-600 px-3 py-1 rounded-full">Most Popular</span>}
@@ -121,7 +177,7 @@ export default function Home() {
               { name: "Emily Johnson", role: "CTO at InnovateCo", quote: "Outstanding support and features. It's helped us scale 10x in just 6 months." },
             ].map((testimonial, i) => (
               <div key={i} className="p-6 rounded-xl bg-gray-50 dark:bg-gray-700">
-                <p className="text-gray-600 dark:text-gray-300 mb-4">"{testimonial.quote}"</p>
+                <p className="text-gray-600 dark:text-gray-300 mb-4">&quot;{testimonial.quote}&quot;</p>
                 <div className="flex items-center">
                   <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold">
                     {testimonial.name.charAt(0)}
